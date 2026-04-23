@@ -3,306 +3,1479 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Landing Page dengan Backsound</title>
-  <!-- Lucide Icon -->
+  <title>NamaBayiKuu — Selamat Datang, Moms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --cream: #fdf8f3;
+      --blush: #f5e6d8;
+      --rose: #d4897a;
+      --dusty: #b8705f;
+      --mocha: #7a4f3a;
+      --dark: #2c1a12;
+      --sage: #a8b89a;
+      --gold: #c9a96e;
+      --text: #4a2f22;
+      --font-display: 'Cormorant Garamond', serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── FLOATING NAV ── */
+    .floating-nav {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(212,137,122,0.2);
+      border-radius: 50px;
+      padding: 10px 20px;
+      display: flex;
+      gap: 6px;
+      box-shadow: 0 8px 32px rgba(122,79,58,0.15);
+      opacity: 0;
+      transition: opacity 0.5s;
+    }
+    .floating-nav.visible { opacity: 1; }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 14px;
+      border-radius: 40px;
+      text-decoration: none;
+      color: var(--mocha);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      transition: all 0.25s;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--rose);
+      color: #fff;
+    }
+    .nav-btn svg { width: 16px; height: 16px; }
+    .music-toggle { padding: 8px 12px; }
+
+    /* ── INTRO SPLASH ── */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: var(--dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .intro-logo {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      animation: pulse-glow 2.5s infinite;
+    }
+    .intro-logo svg { width: 48px; height: 48px; color: #fff; }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212,137,122,0.4); }
+      50% { box-shadow: 0 0 0 20px rgba(212,137,122,0); }
+    }
+
+    .intro-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      color: var(--cream);
+      text-align: center;
+      font-weight: 300;
+      line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+    .intro-title em { color: var(--rose); font-style: italic; }
+
+    .intro-sub {
+      color: rgba(253,248,243,0.5);
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .start-btn {
+      background: transparent;
+      border: 1px solid var(--rose);
+      color: var(--rose);
+      font-family: var(--font-body);
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 14px 40px;
+      border-radius: 50px;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.3s;
+    }
+    .start-btn:hover { background: var(--rose); color: #fff; }
+    .start-btn svg { width: 16px; height: 16px; }
+
+    /* ── MAIN CONTENT ── */
+    main { position: relative; }
+
+    /* ── HERO CINEMATIC ── */
+    .hero-cinematic {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: var(--dark);
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1555252333-9f8e92e65df9?w=1600&q=80');
+      background-size: cover;
+      background-position: center 30%;
+      opacity: 0.35;
+      transform: scale(1.05);
+      transition: transform 8s ease;
+    }
+    .hero-cinematic:hover .hero-bg { transform: scale(1.0); }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgba(44,26,18,0.85) 0%, rgba(44,26,18,0.3) 60%, rgba(212,137,122,0.15) 100%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      padding: 60px 40px;
+      margin-left: max(40px, 8vw);
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 40px; height: 1px;
+      background: var(--rose);
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      color: var(--cream);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      margin-bottom: 28px;
+    }
+    .hero-title em { color: var(--rose); font-style: italic; }
+    .hero-desc {
+      color: rgba(253,248,243,0.7);
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 460px;
+      margin-bottom: 40px;
+    }
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--rose);
+      color: #fff;
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+    .hero-cta:hover { background: var(--dusty); transform: translateY(-2px); }
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 40px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: rgba(253,248,243,0.4);
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+    .hero-scroll-hint svg { width: 18px; height: 18px; }
+
+    /* ── SCROLL SEQUENCE SECTION ── */
+    .scroll-sequence {
+      background: var(--cream);
+    }
+
+    /* trimester sticky */
+    .trimester-section {
+      position: relative;
+    }
+
+    .trimester-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+
+    .trimester-visual {
+      position: relative;
+      overflow: hidden;
+    }
+    .trimester-visual img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      position: absolute; inset: 0;
+    }
+    .trimester-visual img.active { opacity: 1; transform: scale(1); }
+    .trimester-visual img.inactive { opacity: 0; transform: scale(1.04); }
+
+    .trimester-text-panel {
+      background: var(--cream);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 60px 60px 70px;
+      position: relative;
+      overflow: hidden;
+    }
+    .trimester-text-panel::before {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 350px; height: 350px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,137,122,0.08) 0%, transparent 70%);
+    }
+
+    .tri-label {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 16px;
+    }
+    .tri-number {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 12vw, 10rem);
+      font-weight: 300;
+      color: rgba(212,137,122,0.12);
+      line-height: 1;
+      position: absolute;
+      top: 30px; right: 40px;
+      letter-spacing: -0.04em;
+    }
+    .tri-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      color: var(--dark);
+      font-weight: 400;
+      line-height: 1.25;
+      margin-bottom: 20px;
+    }
+    .tri-title em { color: var(--rose); font-style: italic; }
+    .tri-quote {
+      font-family: var(--font-display);
+      font-size: 18px;
+      color: var(--rose);
+      font-style: italic;
+      margin-bottom: 20px;
+      padding-left: 20px;
+      border-left: 2px solid var(--rose);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease;
+    }
+    .tri-body {
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--text);
+      opacity: 0.8;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s 0.15s ease;
+    }
+    .tri-quote.visible, .tri-body.visible { opacity: 1; transform: translateY(0); }
+    .tri-body.visible { opacity: 0.8; }
+
+    /* scroll-driven panels */
+    .trimester-panels {
+      position: relative;
+    }
+    .tri-panel {
+      height: 100vh;
+    }
+
+    /* ── PHOTO GALLERY ── */
+    .gallery-section {
+      background: var(--dark);
+      padding: 100px 0 0;
+    }
+    .section-header {
+      text-align: center;
+      padding: 0 40px 70px;
+    }
+    .section-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 16px;
+      display: block;
+    }
+    .section-title-light {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      color: var(--cream);
+      font-weight: 300;
+      line-height: 1.2;
+    }
+    .section-title-light em { color: var(--rose); font-style: italic; }
+
+    .gallery-masonry {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 220px;
+      gap: 4px;
+    }
+    .gallery-item {
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+    .gallery-item:nth-child(1) { grid-row: span 2; }
+    .gallery-item:nth-child(4) { grid-row: span 2; }
+    .gallery-item:nth-child(7) { grid-column: span 2; }
+    .gallery-item img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s ease, filter 0.7s ease;
+      filter: saturate(0.8);
+    }
+    .gallery-item:hover img { transform: scale(1.08); filter: saturate(1.1); }
+    .gallery-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(44,26,18,0.9));
+      padding: 30px 20px 16px;
+      color: var(--cream);
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-style: italic;
+      font-weight: 300;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s;
+    }
+    .gallery-item:hover .gallery-caption { opacity: 1; transform: translateY(0); }
+
+    /* ── HORIZONTAL SCROLL PRODUCTS ── */
+    .products-section {
+      padding: 100px 0;
+      background: var(--cream);
+      overflow: hidden;
+    }
+    .products-header {
+      padding: 0 max(40px, 8vw) 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      color: var(--dark);
+      font-weight: 400;
+      line-height: 1.2;
+    }
+    .section-title em { color: var(--rose); font-style: italic; }
+
+    .products-scroll-wrapper {
+      position: relative;
+    }
+    .products-track {
+      display: flex;
+      gap: 20px;
+      padding: 10px max(40px, 8vw) 30px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .products-track::-webkit-scrollbar { display: none; }
+
+    .product-card {
+      flex: 0 0 260px;
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      scroll-snap-align: start;
+      box-shadow: 0 2px 20px rgba(122,79,58,0.07);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+    }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(122,79,58,0.15); }
+
+    .product-img-wrap {
+      width: 100%;
+      height: 200px;
+      overflow: hidden;
+      position: relative;
+      background: var(--blush);
+    }
+    .product-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+
+    .product-badge {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .product-info { padding: 18px 20px 20px; }
+    .product-info h3 {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--dark);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .price {
+      font-family: var(--font-display);
+      font-size: 20px;
+      color: var(--rose);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .buy-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--dark);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .buy-btn:hover { background: var(--rose); }
+
+    .scroll-arrows {
+      display: flex;
+      gap: 10px;
+      padding: 0 max(40px, 8vw);
+      margin-top: 10px;
+    }
+    .arrow-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(122,79,58,0.2);
+      background: transparent;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--mocha);
+      transition: all 0.3s;
+    }
+    .arrow-btn:hover { background: var(--rose); border-color: var(--rose); color: #fff; }
+    .arrow-btn svg { width: 18px; height: 18px; }
+
+    /* ── COUNTDOWN ── */
+    .countdown-section {
+      background: linear-gradient(135deg, var(--dark) 0%, #1a0f09 100%);
+      padding: 120px max(40px, 8vw);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .countdown-section::before {
+      content: '♡';
+      position: absolute;
+      top: -40px; left: 10%;
+      font-size: 200px;
+      color: rgba(212,137,122,0.04);
+      pointer-events: none;
+    }
+    .countdown-section::after {
+      content: '♡';
+      position: absolute;
+      bottom: -40px; right: 10%;
+      font-size: 200px;
+      color: rgba(212,137,122,0.04);
+      pointer-events: none;
+    }
+
+    .countdown-section .section-title-light { margin-bottom: 20px; }
+    .countdown-desc {
+      color: rgba(253,248,243,0.55);
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 520px;
+      margin: 0 auto 48px;
+    }
+
+    .countdown-toggle-btn {
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      padding: 16px 44px;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .countdown-toggle-btn:hover { background: var(--dusty); transform: translateY(-2px); }
+
+    #countdown-form {
+      max-width: 500px;
+      margin: 50px auto 0;
+      display: none;
+    }
+    #countdown-form.visible { display: block; }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .input-row input {
+      flex: 1;
+      min-width: 140px;
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(212,137,122,0.3);
+      border-radius: 12px;
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: border 0.3s;
+    }
+    .input-row input:focus { border-color: var(--rose); }
+    .input-row input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.5; }
+
+    .calc-btn {
+      padding: 14px 30px;
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+    .calc-btn:hover { background: var(--dusty); }
+
+    .countdown-display {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+    .cd-unit {
+      text-align: center;
+      min-width: 80px;
+    }
+    .cd-number {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 8vw, 4.5rem);
+      color: var(--cream);
+      font-weight: 300;
+      line-height: 1;
+      display: block;
+    }
+    .cd-label {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(253,248,243,0.4);
+      margin-top: 8px;
+      display: block;
+    }
+    .cd-sep {
+      font-family: var(--font-display);
+      font-size: 3rem;
+      color: var(--rose);
+      opacity: 0.4;
+      align-self: flex-start;
+      padding-top: 8px;
+    }
+
+    .progress-bar-wrap {
+      max-width: 400px;
+      margin: 32px auto 0;
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      height: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--rose), var(--gold));
+      border-radius: 4px;
+      transition: width 1s ease;
+      width: 0%;
+    }
+
+    /* ── NAMA BAYI SECTION ── */
+    .nama-section {
+      background: var(--blush);
+      padding: 120px max(40px, 8vw);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .nama-visual {
+      position: relative;
+    }
+    .nama-visual img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(122,79,58,0.2);
+    }
+    .nama-visual-badge {
+      position: absolute;
+      bottom: -20px; right: -20px;
+      width: 120px; height: 120px;
+      background: var(--rose);
+      border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(212,137,122,0.4);
+      padding: 16px;
+    }
+
+    .nama-content .section-eyebrow { color: var(--rose); }
+    .nama-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 4vw, 3.5rem);
+      color: var(--dark);
+      font-weight: 400;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+    .nama-title em { color: var(--rose); font-style: italic; }
+    .nama-desc {
+      font-size: 15px;
+      line-height: 1.85;
+      color: var(--text);
+      opacity: 0.8;
+      margin-bottom: 40px;
+    }
+
+    .contact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+    .contact-list li {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .contact-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: var(--rose);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .contact-icon .iconify { font-size: 16px; color: #fff; }
+    .contact-list a { color: var(--mocha); text-decoration: none; font-weight: 500; }
+    .contact-list a:hover { color: var(--rose); }
+
+    .konsultasi-btn {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--dark);
+      color: var(--cream);
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .konsultasi-btn:hover { background: var(--rose); transform: translateY(-2px); }
+    .konsultasi-btn svg { width: 16px; height: 16px; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      padding: 60px max(40px, 8vw) 40px;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      color: var(--cream);
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+    .footer-logo em { color: var(--rose); font-style: italic; }
+    .footer-tagline {
+      color: rgba(253,248,243,0.35);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+    .footer-divider {
+      width: 60px; height: 1px;
+      background: var(--rose);
+      margin: 30px auto;
+      opacity: 0.3;
+    }
+    .footer-copy {
+      color: rgba(253,248,243,0.25);
+      font-size: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.revealed { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .trimester-sticky {
+        grid-template-columns: 1fr;
+        height: auto;
+        position: static;
+      }
+      .trimester-visual {
+        height: 55vw;
+        position: relative;
+      }
+      .trimester-visual img { position: absolute; }
+      .trimester-text-panel {
+        padding: 48px 32px;
+      }
+      .tri-panel { height: auto; }
+
+      .gallery-masonry {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 200px;
+      }
+      .gallery-item:nth-child(1) { grid-row: span 1; }
+      .gallery-item:nth-child(4) { grid-row: span 1; }
+      .gallery-item:nth-child(7) { grid-column: span 1; }
+
+      .nama-section {
+        grid-template-columns: 1fr;
+        gap: 48px;
+        padding: 80px 32px;
+      }
+      .nama-visual-badge { bottom: -10px; right: -10px; width: 90px; height: 90px; font-size: 12px; }
+
+      .hero-content { margin-left: 24px; padding: 40px 20px; }
+    }
+
+    @media (max-width: 600px) {
+      .floating-nav { padding: 8px 12px; gap: 2px; }
+      .nav-btn { padding: 8px 10px; font-size: 9px; }
+      .gallery-masonry { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 160px; }
+      .product-card { flex: 0 0 220px; }
+      .countdown-section { padding: 80px 24px; }
+      .cd-sep { display: none; }
+    }
+
+    /* Audio indicator dot */
+    .music-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--rose);
+      display: inline-block;
+      margin-left: 4px;
+      animation: blink 1.2s infinite;
+    }
+    .music-dot.muted { animation: none; opacity: 0.3; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  </style>
 </head>
 
 <body>
-  <!-- Intro section -->
-  <section class="intro" id="intro">
-    <div class="logo"></div>
-    <h1>Selamat Datang Moms</h1>
-    <button id="start-btn" class="start-btn">
-      <a href="#hero" style="text-decoration: none; color: #93684a;">
-        <i data-lucide="play"></i>
-        <span>Mulai</span>
-      </a>
-    </button>
-  </section>
 
-  <!-- Section hero -->
-  <section id="hero">
-    <div style="width: 300px;">
-      <p style="text-align: center;">"Sebuah kehidupan baru telah hadir"</p>
-    </div>
-  </section>
-  <div style="padding: 20px">
-    <h4>Trimester pertama</h4>
-    <p>
-      adalah momen ketika cinta itu mulai tumbuh. Meski belum terlihat, kami tahu engkau hadir, membawa arti baru dalam hidup kami. Inilah awal dari sebuah perjalanan panjang penuh kasih sayang."
-    </p>
-  </div>
-  
-  <section id="hero1">
-    <div style="width: 300px;">
-      <p style="text-align: center;">"Setiap gerakanmu, membuat kami tersenyum"</p>
-    </div>
-  </section>
-  <div style="padding: 20px">
-    <h4>Trimester kedua</h4>
-    <p>
-      adalah masa penuh kebahagiaan, ketika setiap detak dan gerakan kecilmu
-      semakin terasa nyata. Di sinilah ikatan kami denganmu kian erat, setiap doa
-      dan harapan semakin jelas, menyambut hadirmu dengan penuh cinta.
-    </p>
-  </div>
-
-  <section id="hero2">
-    <div style="width: 300px;">
-      <p style="text-align: center;">"Kami siap menyambutmu dengan cinta"</p>
-    </div>
-  </section>
-  <div style="padding: 20px">
-    <h4>Trimester ketiga</h4>
-    <p>
-      adalah penantian penuh harap, saat setiap detik begitu berarti. Meski tubuh
-      mulai lelah, cinta ini justru semakin besar. Kami menantimu dengan doa dan
-      keyakinan, bahwa sebentar lagi dunia akan menyambutmu dengan penuh kasih
-      sayang.
-    </p>
-  </div>
-
-  <section id="hero3">
-    <div style="width: 300px;">
-      <p style="text-align: center;">"Setiap nama adalah doa, mari temukan doa terbaik untuk buah hati anda"</p>
-    </div>
-  </section>
-
-  <!-- Audio -->
+  <!-- AUDIO -->
   <audio id="bg-music" loop>
     <source src="assets/backsound.MP3" type="audio/mpeg">
   </audio>
-  <!--Home-->
-  <div class="home-control hidden" id="home-control-btn">
-    <a href="#intro" style="text-decoration: none; color: #000;">
-      <i data-lucide="house"></i>
-    </a>
-  </div>
-  <!--shop-->
-  <div class="shop-control hidden" id="shop-control-btn">
-    <a href="#shop-affiliate" style="text-decoration: none; color: #000;">
-      <i data-lucide="shopping-bag"></i>
-    </a>
-  </div>
-  <!--count-->
-  <div class="count-control hidden" id="count-control-btn">
-    <a href="#countdown-card" style="text-decoration: none; color: #000;">
-      <i data-lucide="calendar-clock"></i>
-    </a>
-  </div>
-  <!--Promo Nama-->
-  <div class="promote-control hidden" id="prmote-btn">
-    <a href="#promo-nama" style="text-decoration: none; color: #000;">
-      <i data-lucide="baby"></i>
-    </a>
-  </div>
-  <!-- Kontrol musik -->
-  <div class="music-control hidden" id="music-btn">
-    <i data-lucide="headphone-off"></i>
-  </div>
 
-<div class="countdown-card" id="countdown-card">
-  <h2>Sudah sejauh mana perjalanan menanti si kecil?</h2>
-  <p>
-    Setiap hari yang dilalui penuh dengan doa, harapan, dan rasa syukur.  
-    Perjalanan menanti buah hati memang tidak selalu mudah, tapi setiap detiknya
-    adalah momen berharga yang akan jadi kenangan indah bagi Moms & Dads.  
-    Yuk, hitung bersama berapa lama lagi si kecil akan hadir ke dunia dan 
-    lengkapi kebahagiaan keluarga tercinta 💕
-  </p>
-  <button id="show-countdown" class="countdown-btn">
-    <span>Hitung Mundur Kelahiran</span>
-  </button>
-</div>
+  <!-- ─── INTRO SPLASH ─── -->
+  <section id="intro">
+    <div class="intro-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+    </div>
+    <h1 class="intro-title">Selamat Datang,<br><em>Moms</em></h1>
+    <p class="intro-sub">Perjalanan penuh cinta menantimu</p>
+    <button class="start-btn" id="start-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <span>Mulai Perjalanan</span>
+    </button>
+  </section>
 
+  <!-- ─── MAIN ─── -->
+  <main id="main">
 
-
-<!-- Section Countdown -->
-<div id="countdown" class="countdown-container hidden">
-  <h3>Hitung Mundur Menuju Kehadiran Si Kecil</h3>
-  <label for="dueDate">Masukkan tanggal & jam perkiraan lahir buah hati Anda:</label>
-  <div class="input-row">
-    <input type="date" id="dueDate" />
-    <input type="time" id="dueTime" placeholder="00:00" />
-    <button onclick="startCountdown()">Lihat Hitung Mundur</button>
-  </div>
-
-  <div id="result"></div>
-  <div class="progress">
-    <div id="progressBar"></div>
-  </div>
-</div>
-<section id="promo-nama">
-  <div class="promo-container">
-    <h2>Bingung Cari Nama Bayi?</h2>
-    <p>
-      Setiap nama adalah doa. Kami siap membantu Moms & Dads menemukan 
-      nama bayi Islami, modern, unik, dan penuh makna untuk buah hati tercinta.
-    </p>
-
-    <div class="contact-card">
-      <h3>Hubungi Kami</h3>
-      <ul class="contact-list">
-        <li>
-          <span class="iconify" data-icon="simple-icons:whatsapp"></span>
-          <strong>WhatsApp:</strong>
-          <a href="https://wa.me/6285117635816" target="_blank">085117635816</a>
-        </li>
-        <li>
-          <span class="iconify" data-icon="simple-icons:gmail"></span>
-          <strong>Email:</strong>
-          <a href="mailto:namabayikuu.id@gmail.com">namabayikuu.id@gmail.com</a>
-        </li>
-        <li>
-          <span class="iconify" data-icon="simple-icons:instagram"></span>
-          <strong>Instagram:</strong>
-          <a href="https://www.instagram.com/namabayikuu?igsh=MWY4d3g2ejFsOHhrdQ==" target="_blank">@namabayikuu</a>
-        </li>
-        <li>
-          <span class="iconify" data-icon="simple-icons:tiktok"></span>
-          <strong>TikTok:</strong>
-          <a href="https://www.tiktok.com/@nama.bayikuu?_t=ZS-8zchNdYOca2&_r=1" target="_blank">@nama.bayikuu</a>
-        </li>
-      </ul>
-
-      <button class="cta-btn">
-        <a href="https://wa.me/6285117635816">
-            Konsultasi Sekarang
+    <!-- HERO -->
+    <section class="hero-cinematic" id="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow">Sebuah kehidupan baru telah hadir</div>
+        <h1 class="hero-title">Setiap detik<br>adalah <em>kenangan</em><br>terindah</h1>
+        <p class="hero-desc">Momen kehamilan adalah hadiah paling ajaib dalam hidup. Setiap degup jantungnya, setiap tendangannya — semua akan menjadi kisah yang selalu Moms ceritakan.</p>
+        <a href="#trimester" class="hero-cta">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Mulai Cerita
         </a>
+      </div>
+      <div class="hero-scroll-hint">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        scroll
+      </div>
+    </section>
+
+    <!-- ─── TRIMESTER SCROLL SEQUENCE ─── -->
+    <div class="scroll-sequence" id="trimester">
+
+      <!-- Trimester 1 -->
+      <div class="trimester-section" id="tri1">
+        <div class="trimester-sticky">
+          <div class="trimester-visual">
+            <img
+              src="https://images.unsplash.com/photo-1493894473891-10fc1e5dbd22?w=900&q=80"
+              alt="Trimester 1"
+              class="active tri1-img"
+            >
+          </div>
+          <div class="trimester-text-panel">
+            <span class="tri-number">01</span>
+            <div class="tri-label">Trimester Pertama</div>
+            <h2 class="tri-title">Cinta itu mulai<br><em>tumbuh diam-diam</em></h2>
+            <p class="tri-quote">"Sebuah kehidupan baru telah hadir"</p>
+            <p class="tri-body">Meski belum terlihat, kami tahu engkau hadir — membawa arti baru dalam hidup kami. Inilah awal dari sebuah perjalanan panjang penuh kasih sayang, doa, dan keajaiban yang belum pernah kami rasakan sebelumnya.</p>
+          </div>
+        </div>
+        <div class="trimester-panels">
+          <div class="tri-panel"></div>
+        </div>
+      </div>
+
+      <!-- Trimester 2 -->
+      <div class="trimester-section" id="tri2">
+        <div class="trimester-sticky">
+          <div class="trimester-visual">
+            <img
+              src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=900&q=80"
+              alt="Trimester 2"
+              class="active tri2-img"
+            >
+          </div>
+          <div class="trimester-text-panel">
+            <span class="tri-number">02</span>
+            <div class="tri-label">Trimester Kedua</div>
+            <h2 class="tri-title">Setiap gerakanmu<br>membuat kami <em>tersenyum</em></h2>
+            <p class="tri-quote">"Ikatan cinta yang semakin nyata"</p>
+            <p class="tri-body">Masa penuh kebahagiaan, ketika setiap detak dan gerakan kecilmu semakin terasa nyata. Di sinilah ikatan kami denganmu kian erat, setiap doa dan harapan semakin jelas, menyambut hadirmu dengan penuh cinta.</p>
+          </div>
+        </div>
+        <div class="trimester-panels">
+          <div class="tri-panel"></div>
+        </div>
+      </div>
+
+      <!-- Trimester 3 -->
+      <div class="trimester-section" id="tri3">
+        <div class="trimester-sticky">
+          <div class="trimester-visual">
+            <img
+              src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=900&q=80"
+              alt="Trimester 3"
+              class="active tri3-img"
+            >
+          </div>
+          <div class="trimester-text-panel">
+            <span class="tri-number">03</span>
+            <div class="tri-label">Trimester Ketiga</div>
+            <h2 class="tri-title">Kami siap menyambutmu<br>dengan <em>seluruh cinta</em></h2>
+            <p class="tri-quote">"Penantian yang penuh makna"</p>
+            <p class="tri-body">Penantian penuh harap, saat setiap detik begitu berarti. Meski tubuh mulai lelah, cinta ini justru semakin besar. Kami menantimu dengan doa dan keyakinan — sebentar lagi dunia akan menyambutmu.</p>
+          </div>
+        </div>
+        <div class="trimester-panels">
+          <div class="tri-panel"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PHOTO GALLERY ─── -->
+    <section class="gallery-section" id="gallery">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">Momen Berharga</span>
+        <h2 class="section-title-light">Keindahan perjalanan<br>menjadi seorang <em>ibu</em></h2>
+      </div>
+      <div class="gallery-masonry">
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80" alt="Ibu dan bayi">
+          <div class="gallery-caption">Kasih yang tak terhingga</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1591100917-32f6b5ea3b44?w=600&q=80" alt="Kehamilan">
+          <div class="gallery-caption">Kehidupan baru bersemi</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1531983412531-1f49a365ffed?w=600&q=80" alt="Bayi tidur">
+          <div class="gallery-caption">Kedamaian yang sempurna</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1586449480537-3a41652b3a89?w=600&q=80" alt="Bayi lucu">
+          <div class="gallery-caption">Senyum pertama</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?w=600&q=80" alt="Keluarga">
+          <div class="gallery-caption">Keluarga adalah segalanya</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=600&q=80" alt="Ibu">
+          <div class="gallery-caption">Kekuatan seorang ibu</div>
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1555252333-9f8e92e65df9?w=900&q=80" alt="Kehamilan indah">
+          <div class="gallery-caption">Awal dari segalanya</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── PRODUCTS ─── -->
+    <section class="products-section" id="shop-affiliate">
+      <div class="products-header">
+        <div>
+          <span class="section-eyebrow" style="color:var(--rose);font-size:11px;letter-spacing:0.25em;text-transform:uppercase;display:block;margin-bottom:12px;">Rekomendasi Untuk</span>
+          <h2 class="section-title">Produk pilihan untuk<br><em>Moms & Dads</em></h2>
+        </div>
+        <div class="scroll-arrows">
+          <button class="arrow-btn" onclick="scrollProducts(-1)" aria-label="Prev">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="arrow-btn" onclick="scrollProducts(1)" aria-label="Next">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="products-scroll-wrapper">
+        <div class="products-track" id="products-track">
+
+          <div class="product-card reveal">
+            <div class="product-img-wrap">
+              <span class="product-badge">Terlaris</span>
+              <img src="https://drive.google.com/thumbnail?id=12UfCXZDF5O91pfOVk5G5qGJauGWaTvnm" alt="Paket Baju Tidur Anak" onerror="this.src='https://images.unsplash.com/photo-1522771930-78848d9293e8?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Paket Baju Tidur Anak</h3>
+              <p class="price">Rp 80.650</p>
+              <a href="https://vt.tokopedia.com/t/ZSHnd5nrKs2a1-2ZpJX/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-1">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=1O9v7PNus5181hQcXJNDQwBiJ-GH8bDb4" alt="Baby Happy 3 Ball" onerror="this.src='https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Baby Happy 3 Ball</h3>
+              <p class="price">Rp 128.800</p>
+              <a href="https://vt.tokopedia.com/t/ZSHnda8GvL3C7-SKLss/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-2">
+            <div class="product-img-wrap">
+              <span class="product-badge">Mom's Pick</span>
+              <img src="https://drive.google.com/thumbnail?id=1hIn2YY25njnxk_WuRgplGUMOlykvBAWG&sz=w1000" alt="Bra Nyaman" onerror="this.src='https://images.unsplash.com/photo-1603400521630-9f2de124b33b?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Bra / BH Nyaman Wanita</h3>
+              <p class="price">Rp 156.482</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndaB6cuxF2-3rszh/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-3">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=13dq43CHeWrr2SirQC5XN4XJVKd1N9f8Z&sz=w1000" alt="Dress Anak Korea" onerror="this.src='https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Dress Anak Korea</h3>
+              <p class="price">Rp 42.900</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndaX6GXt9h-lPWde/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=1ktiZIlcj0_ewqMrgNf32n_kiWd7PoT5i&sz=w1000" alt="Stelan Jeans Balita" onerror="this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Stelan Jeans Balita 1</h3>
+              <p class="price">Rp 54.999</p>
+              <a href="https://vt.tokopedia.com/t/ZSHnda3SHE1CV-y3bTd/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-1">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=1JeTYXox8dx4_zmHoGPYzEGGatFOmXotU&sz=w1000" alt="Stelan Jeans Balita 2" onerror="this.src='https://images.unsplash.com/photo-1471286174890-9c112ffca5b4?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Stelan Jeans Balita 2</h3>
+              <p class="price">Rp 50.800</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndme3UAedU-6kLv4/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-2">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=1da6gQ-gEZiq19RlOl2LduOTu9iBf-0QN&sz=w1000" alt="Jumpsuit Balita" onerror="this.src='https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Jumpsuit Balita Perempuan</h3>
+              <p class="price">Rp 41.160</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndmYd5hg61-ooIb1/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-3">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=1QhFfyI6-Yyj_8l3S1EwmC-VyLllGJvPF&sz=w1000" alt="Sepatu Balita" onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Sepatu Balita</h3>
+              <p class="price">Rp 79.999</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndmD2bux4w-Ab2Pp/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=1Go49J1F57qNh0NplfJzl8tpO9LE5ADda&sz=w1000" alt="Bak Bayi" onerror="this.src='https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Bak Bayi</h3>
+              <p class="price">Rp 121.900</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndm91YA1wo-KYarZ/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-1">
+            <div class="product-img-wrap">
+              <span class="product-badge">Hits</span>
+              <img src="https://drive.google.com/thumbnail?id=1z7EiarR4b8wdva06WZ7iCxtECQRG5Zam&sz=w1000" alt="Setelan Baju Tidur" onerror="this.src='https://images.unsplash.com/photo-1522771930-78848d9293e8?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Setelan Baju Tidur</h3>
+              <p class="price">Rp 80.650</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndmGfdJWAp-zyvM0/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-2">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=16u8F60VA1Iajva19wgc4nKEPd9l4AuR6&sz=w1000" alt="Jaket Rabbit" onerror="this.src='https://images.unsplash.com/photo-1530016351159-5dfd29b1a9c2?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Jaket Rabbit Cute</h3>
+              <p class="price">Rp 123.750</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndmvWyBJJF-m9vsD/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal reveal-delay-3">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=1lZ3jL4EeRKtz6kuZo5t8OrqMGvXy6M5A&sz=w1000" alt="Paket Piyama" onerror="this.src='https://images.unsplash.com/photo-1471286174890-9c112ffca5b4?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Paket Piyama Balita</h3>
+              <p class="price">Rp 115.600</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndueVtTPhK-lbcWI/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+          <div class="product-card reveal">
+            <div class="product-img-wrap">
+              <img src="https://drive.google.com/thumbnail?id=10QCtR3VpjfF_t6lGSP2WcPcwjszbJJRu&sz=w1000" alt="Jaket Jeans Labubu" onerror="this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&q=70'">
+            </div>
+            <div class="product-info">
+              <h3>Jaket Jeans Labubu</h3>
+              <p class="price">Rp 44.500</p>
+              <a href="https://vt.tokopedia.com/t/ZSHndu6A3W5Ns-6ZNhe/" target="_blank" class="buy-btn">Beli Sekarang</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── COUNTDOWN ─── -->
+    <section class="countdown-section" id="countdown-card">
+      <span class="section-eyebrow reveal">Menghitung Hari</span>
+      <h2 class="section-title-light reveal reveal-delay-1">Sudah sejauh mana<br>perjalanan menanti <em>si kecil?</em></h2>
+      <p class="countdown-desc reveal reveal-delay-2">Setiap hari yang dilalui penuh doa, harapan, dan rasa syukur. Yuk, hitung bersama berapa lama lagi si kecil akan hadir ke dunia 💕</p>
+
+      <button class="countdown-toggle-btn reveal reveal-delay-3" id="show-countdown">
+        ✨ Hitung Mundur Kelahiran
       </button>
-    </div>
-  </div>
-</section>
-<section id="shop-affiliate">
-  <h2 class="shop-title">Produk Rekomendasi untuk <br>Moms & Dads</h2>
-  <div class="shop-container">
-    
-    <!-- Produk 1 -->
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=12UfCXZDF5O91pfOVk5G5qGJauGWaTvnm" alt="Nama Produk 1">
-      <h3>Paket Baju Tidur Anak</h3>
-      <p class="price">Rp80.650</p>
-      <a href="https://vt.tokopedia.com/t/ZSHnd5nrKs2a1-2ZpJX/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
 
-    <!-- Produk 2 -->
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1O9v7PNus5181hQcXJNDQwBiJ-GH8bDb4" alt="Nama Produk 2">
-      <h3>Baby Happy 3 Ball</h3>
-      <p class="price">Rp 128.800</p>
-      <a href="https://vt.tokopedia.com/t/ZSHnda8GvL3C7-SKLss/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
+      <div id="countdown-form">
+        <div class="input-row">
+          <input type="date" id="dueDate" />
+          <input type="time" id="dueTime" value="00:00" />
+          <button class="calc-btn" onclick="startCountdown()">Lihat!</button>
+        </div>
+        <div class="countdown-display" id="countdown-display" style="display:none">
+          <div class="cd-unit">
+            <span class="cd-number" id="cd-days">--</span>
+            <span class="cd-label">Hari</span>
+          </div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit">
+            <span class="cd-number" id="cd-hours">--</span>
+            <span class="cd-label">Jam</span>
+          </div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit">
+            <span class="cd-number" id="cd-minutes">--</span>
+            <span class="cd-label">Menit</span>
+          </div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit">
+            <span class="cd-number" id="cd-seconds">--</span>
+            <span class="cd-label">Detik</span>
+          </div>
+        </div>
+        <div class="progress-bar-wrap" id="progress-wrap" style="display:none">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Produk 3 -->
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1hIn2YY25njnxk_WuRgplGUMOlykvBAWG&sz=w1000" alt="Gambar 1">
-      <h3>Bra/bh/bra gbrasa wanita/bh nyaman</h3>
-      <p class="price">Rp 156.482</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndaB6cuxF2-3rszh/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=13dq43CHeWrr2SirQC5XN4XJVKd1N9f8Z&sz=w1000" alt="Gambar 2">
-      <h3>Dress Anak Korea</h3>
-      <p class="price">Rp 42.900</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndaX6GXt9h-lPWde/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1ktiZIlcj0_ewqMrgNf32n_kiWd7PoT5i&sz=w1000" alt="Gambar 3">
-      <h3>Stelan Jeans Balita 1</h3>
-      <p class="price">Rp54.999</p>
-      <a href="https://vt.tokopedia.com/t/ZSHnda3SHE1CV-y3bTd/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1JeTYXox8dx4_zmHoGPYzEGGatFOmXotU&sz=w1000" alt="Gambar 4">
-      <h3>Stelan Jeans Balita 2</h3>
-      <p class="price">Rp 50.800</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndme3UAedU-6kLv4/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1da6gQ-gEZiq19RlOl2LduOTu9iBf-0QN&sz=w1000" alt="Gambar 5">
-      <h3>Jumpsuit Balita Perempuan</h3>
-      <p class="price">Rp 41.160</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndmYd5hg61-ooIb1/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1QhFfyI6-Yyj_8l3S1EwmC-VyLllGJvPF&sz=w1000" alt="Gambar 6">
-      <h3>Sepatu Balita</h3>
-      <p class="price">Rp 79.999</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndmD2bux4w-Ab2Pp/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1Go49J1F57qNh0NplfJzl8tpO9LE5ADda&sz=w1000" alt="Gambar 7">
-      <h3>Bak Bayi</h3>
-      <p class="price">Rp 121.900</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndm91YA1wo-KYarZ/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1z7EiarR4b8wdva06WZ7iCxtECQRG5Zam&sz=w1000" alt="Gambar 1">
-      <h3>Setelan Baju Tidur</h3>
-      <p class="price">Rp 80.650</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndmGfdJWAp-zyvM0/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=16u8F60VA1Iajva19wgc4nKEPd9l4AuR6&sz=w1000" alt="Gambar 2">
-      <h3>Jaket Rabbit Cute</h3>
-      <p class="price">Rp 123.750</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndmvWyBJJF-m9vsD/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=1lZ3jL4EeRKtz6kuZo5t8OrqMGvXy6M5A&sz=w1000" alt="Gambar 3">
-      <h3>Paket Piyama Balita</h3>
-      <p class="price">Rp 115.600</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndueVtTPhK-lbcWI/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
-    <div class="product-card">
-      <img src="https://drive.google.com/thumbnail?id=10QCtR3VpjfF_t6lGSP2WcPcwjszbJJRu&sz=w1000" alt="Gambar 4">
-      <h3>Jaket Jeans Labubu</h3>
-      <p class="price">Rp 44.500</p>
-      <a href="https://vt.tokopedia.com/t/ZSHndu6A3W5Ns-6ZNhe/" target="_blank" class="buy-btn">
-        Beli Sekarang
-      </a>
-    </div>
+    <!-- ─── NAMA BAYI ─── -->
+    <section class="nama-section" id="promo-nama">
+      <div class="nama-visual reveal">
+        <img src="https://images.unsplash.com/photo-1555252333-9f8e92e65df9?w=700&q=80" alt="Nama Bayi">
+        <div class="nama-visual-badge">Setiap nama<br>adalah <em>doa</em></div>
+      </div>
+      <div class="nama-content">
+        <span class="section-eyebrow reveal">Konsultasi Nama Bayi</span>
+        <h2 class="nama-title reveal reveal-delay-1">Bingung cari<br><em>nama yang tepat?</em></h2>
+        <p class="nama-desc reveal reveal-delay-2">Kami siap membantu Moms & Dads menemukan nama bayi Islami, modern, unik, dan penuh makna untuk buah hati tercinta. Konsultasikan langsung dengan kami.</p>
 
-  </div>
-</section>
+        <ul class="contact-list reveal reveal-delay-2">
+          <li>
+            <div class="contact-icon">
+              <span class="iconify" data-icon="simple-icons:whatsapp"></span>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--rose);margin-bottom:2px;">WhatsApp</div>
+              <a href="https://wa.me/6285117635816" target="_blank">085117635816</a>
+            </div>
+          </li>
+          <li>
+            <div class="contact-icon" style="background:var(--mocha);">
+              <span class="iconify" data-icon="simple-icons:gmail"></span>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--rose);margin-bottom:2px;">Email</div>
+              <a href="mailto:namabayikuu.id@gmail.com">namabayikuu.id@gmail.com</a>
+            </div>
+          </li>
+          <li>
+            <div class="contact-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366);">
+              <span class="iconify" data-icon="simple-icons:instagram"></span>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--rose);margin-bottom:2px;">Instagram</div>
+              <a href="https://www.instagram.com/namabayikuu?igsh=MWY4d3g2ejFsOHhrdQ==" target="_blank">@namabayikuu</a>
+            </div>
+          </li>
+          <li>
+            <div class="contact-icon" style="background:var(--dark);">
+              <span class="iconify" data-icon="simple-icons:tiktok"></span>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--rose);margin-bottom:2px;">TikTok</div>
+              <a href="https://www.tiktok.com/@nama.bayikuu?_t=ZS-8zchNdYOca2&_r=1" target="_blank">@nama.bayikuu</a>
+            </div>
+          </li>
+        </ul>
 
+        <a href="https://wa.me/6285117635816" class="konsultasi-btn reveal reveal-delay-3" target="_blank">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Konsultasi Sekarang
+        </a>
+      </div>
+    </section>
 
-  <script src="script.js"></script>
+  </main>
+
+  <!-- ─── FLOATING NAV ─── -->
+  <nav class="floating-nav" id="floating-nav">
+    <a href="#hero" class="nav-btn" title="Beranda">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Beranda
+    </a>
+    <a href="#countdown-card" class="nav-btn" title="Countdown">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Countdown
+    </a>
+    <a href="#shop-affiliate" class="nav-btn" title="Shop">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Shop
+    </a>
+    <a href="#promo-nama" class="nav-btn" title="Nama Bayi">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      Nama Bayi
+    </a>
+    <button class="nav-btn music-toggle" id="music-btn" title="Musik">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="music-icon"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span class="music-dot" id="music-dot"></span>
+    </button>
+  </nav>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-logo">Nama<em>Bayikuu</em></div>
+    <p class="footer-tagline">Setiap nama adalah doa terbaik untuk buah hati</p>
+    <div class="footer-divider"></div>
+    <p class="footer-copy">© 2025 NamaBayiKuu · Dibuat dengan ♡ untuk para Moms & Dads</p>
+  </footer>
+
+  <script>
+    // ─── INIT ───
+    lucide.createIcons();
+    const audio = document.getElementById('bg-music');
+    let audioStarted = false;
+    let audioPlaying = false;
+
+    // ─── INTRO ───
+    document.getElementById('start-btn').addEventListener('click', () => {
+      document.getElementById('intro').classList.add('hidden');
+      document.getElementById('floating-nav').classList.add('visible');
+      // Try autoplay
+      audio.volume = 0.4;
+      audio.play().then(() => {
+        audioStarted = true;
+        audioPlaying = true;
+        document.getElementById('music-dot').classList.remove('muted');
+      }).catch(() => {
+        document.getElementById('music-dot').classList.add('muted');
+      });
+    });
+
+    // ─── MUSIC TOGGLE ───
+    document.getElementById('music-btn').addEventListener('click', () => {
+      if (!audioStarted) {
+        audio.play();
+        audioStarted = true;
+        audioPlaying = true;
+        document.getElementById('music-dot').classList.remove('muted');
+      } else if (audioPlaying) {
+        audio.pause();
+        audioPlaying = false;
+        document.getElementById('music-icon').style.opacity = '0.3';
+        document.getElementById('music-dot').classList.add('muted');
+      } else {
+        audio.play();
+        audioPlaying = true;
+        document.getElementById('music-icon').style.opacity = '1';
+        document.getElementById('music-dot').classList.remove('muted');
+      }
+    });
+
+    // ─── SCROLL REVEAL ───
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('revealed');
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // ─── TRIMESTER TEXT ANIMATE ───
+    const triObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        const section = e.target;
+        const quote = section.querySelector('.tri-quote');
+        const body = section.querySelector('.tri-body');
+        if (e.isIntersecting) {
+          if (quote) quote.classList.add('visible');
+          if (body) body.classList.add('visible');
+        } else {
+          if (quote) quote.classList.remove('visible');
+          if (body) body.classList.remove('visible');
+        }
+      });
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.trimester-section').forEach(el => triObserver.observe(el));
+
+    // ─── PRODUCTS SCROLL ───
+    function scrollProducts(dir) {
+      const track = document.getElementById('products-track');
+      track.scrollBy({ left: dir * 560, behavior: 'smooth' });
+    }
+
+    // ─── COUNTDOWN TOGGLE ───
+    document.getElementById('show-countdown').addEventListener('click', function() {
+      const form = document.getElementById('countdown-form');
+      form.classList.toggle('visible');
+      this.textContent = form.classList.contains('visible') ? '✕ Tutup' : '✨ Hitung Mundur Kelahiran';
+    });
+
+    // ─── COUNTDOWN LOGIC ───
+    let countdownTimer = null;
+    function startCountdown() {
+      const dateVal = document.getElementById('dueDate').value;
+      const timeVal = document.getElementById('dueTime').value || '00:00';
+      if (!dateVal) { alert('Masukkan tanggal perkiraan lahir ya, Moms 💕'); return; }
+
+      const dueDate = new Date(`${dateVal}T${timeVal}:00`);
+      const now = new Date();
+      const conceptionEstimate = new Date(dueDate - 280 * 86400000);
+
+      const cdDisplay = document.getElementById('countdown-display');
+      const progWrap = document.getElementById('progress-wrap');
+      cdDisplay.style.display = 'flex';
+      progWrap.style.display = 'block';
+
+      if (countdownTimer) clearInterval(countdownTimer);
+
+      function update() {
+        const now = new Date();
+        const diff = dueDate - now;
+        if (diff <= 0) {
+          document.getElementById('cd-days').textContent = '0';
+          document.getElementById('cd-hours').textContent = '0';
+          document.getElementById('cd-minutes').textContent = '0';
+          document.getElementById('cd-seconds').textContent = '0';
+          document.getElementById('progressFill').style.width = '100%';
+          clearInterval(countdownTimer);
+          return;
+        }
+        const days = Math.floor(diff / 86400000);
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        document.getElementById('cd-days').textContent = String(days).padStart(2,'0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2,'0');
+        document.getElementById('cd-minutes').textContent = String(mins).padStart(2,'0');
+        document.getElementById('cd-seconds').textContent = String(secs).padStart(2,'0');
+
+        const total = dueDate - conceptionEstimate;
+        const elapsed = now - conceptionEstimate;
+        const pct = Math.min(100, Math.max(0, (elapsed / total) * 100));
+        document.getElementById('progressFill').style.width = pct + '%';
+      }
+      update();
+      countdownTimer = setInterval(update, 1000);
+    }
+
+    // ─── ACTIVE NAV ───
+    const sections = document.querySelectorAll('section[id], div[id]');
+    const navBtns = document.querySelectorAll('.nav-btn[href]');
+    window.addEventListener('scroll', () => {
+      let cur = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 200) cur = s.id;
+      });
+      navBtns.forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.getAttribute('href') === '#' + cur) btn.classList.add('active');
+      });
+    }, { passive: true });
+  </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
